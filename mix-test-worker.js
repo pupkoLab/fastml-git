@@ -3,6 +3,7 @@
  * Native stdout/stderr are buffered (not sent per line).
  */
 'use strict';
+importScripts('fastml-alignment.js');
 importScripts('prepare-fastml.js','tree_unroot.js','fastml.js','indelCoder.js','fastml-indels.js');
 
 let buffer='';
@@ -30,6 +31,13 @@ function getFile(mod,path) {return mod.FS.readFile(path,{encoding:'utf8'});}
 async function processJob({msa,tree,preParam,joint,weights}) {
   if(typeof weights!=="string" || !weights.trim()) throw new Error("MIX weights are missing");
   FastMLPrepare.validateFastMLOptions(preParam);
+  const cleaned = FastMLAlignment.removeAllGapColumns(msa);
+  weights = FastMLAlignment.cleanMixWeights(weights, cleaned);
+  if (cleaned.removedCount) {
+    capture(`Removed ${cleaned.removedCount} all-gap alignment columns: ${cleaned.originalLength} -> ${cleaned.cleanedLength}`);
+    msa = cleaned.fasta;
+    publish({'aligned-cleaned.fasta': msa});
+  }
   stage('unroot','Loading tree unrooting WASM');
   const unroot=await createTreeUnrootModule(moduleOptions());
   unroot.FS.mkdir('/input');unroot.FS.mkdir('/results');

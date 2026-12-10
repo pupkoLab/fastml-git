@@ -58,8 +58,8 @@ function convertCSV(csv,info,threshold=0.10){
  const rows=parseCSV(csv);if(rows.length<2)throw Error('NetSurfP CSV is empty');
  const header=rows.shift();
  const rsaCol=column(header,['rsa','rsaisolated','relativesolventaccessibility','relativeaccessibility','relativesurfaceaccessibility']);
- const aaCol=column(header,['residue','res','aa','aminoacid','aminoacidtype']);
- const posCol=column(header,['position','pos','residuenumber','resid','residueindex','residueposition','index']);
+ const aaCol=column(header,['residue','res','aa','aminoacid','aminoacidtype','seq']);
+ const posCol=column(header,['position','pos','residuenumber','resid','residueindex','residueposition','index','n']);
  const idCol=column(header,['id','seqid','sequenceid','sequencename','seqname','name','proteinid']);
  if(rsaCol<0)throw Error('No RSA column found in the CSV. Export NetSurfP-3.0 predictions as CSV (relative solvent accessibility), not ASA. Headers: '+header.join(', '));
  if(aaCol<0)throw Error('No residue/AA column found; refusing to map predictions without sequence identity validation. Headers: '+header.join(', '));

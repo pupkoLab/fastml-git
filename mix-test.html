@@ -7,21 +7,45 @@
 <header><div class="brand"><img src="FastML_logo.jpg" alt="FastML logo"><div><h1>FastML — MIX test</h1><nav><a href="index.html">Regular FastML form</a><a href="https://services.healthtech.dtu.dk/services/NetSurfP-3.0/">NetSurfP-3.0</a></nav></div></div></header>
 <main><p class="tag">EXPERIMENTAL — test only</p><p>Run the existing FastML WebAssembly binary with externally supplied buried/exposed MIX weights. This page does not modify the regular FastML form or worker.</p>
 <form id="test-form">
-<section><h2>1. Protein alignment (FASTA)</h2><label for="msa-file">Upload aligned amino-acid FASTA</label><input id="msa-file" type="file" accept=".fasta,.fas,.fa,.txt" required><p class="hint">Use the original 120-column alignment. Only aligned sequences are supported by this test.</p></section>
+<section><h2>1. Protein alignment (FASTA)</h2><label for="msa-file">Upload aligned amino-acid FASTA</label><input id="msa-file" type="file" accept=".fasta,.fas,.fa,.txt" required><p class="hint">Aligned proteins only; gaps are allowed. All-gap columns are removed by the worker before reconstruction.</p></section>
 <section><h2>2. Phylogenetic tree (Newick)</h2><label for="tree-file">Upload Newick tree</label><input id="tree-file" type="file" accept=".newick,.nwk,.tree,.tre,.txt" required><p class="hint">The tips must match the FASTA headers.</p></section>
-<section><h2>3. MIX weights from NetSurfP</h2><label for="weights-file">Upload weight.txt (FastML format)</label><input id="weights-file" type="file" accept=".txt,.tsv" required><p class="hint">First row must be EX_BURIED and EX_EXPOSED. Supply one weight pair per alignment column. Our prepared test has 120 rows, including 7 neutral all-gap positions.</p></section>
-<section><h2>4. Reconstruction settings</h2><label class="check"><input id="branch" type="checkbox" checked>Optimize branch lengths</label><label class="check"><input id="gamma" type="checkbox" checked>Use gamma distribution</label><label class="check"><input id="joint" type="checkbox" checked>Compute joint reconstruction</label><p class="hint">For the initial test, keep branch-length optimization and gamma enabled. Alpha optimization behavior for MIX in the native C++ code requires validation.</p><label for="job-title">Job title</label><input id="job-title" type="text" value="NetSurfP MIX test" maxlength="100"></section>
+<section><h2>3. Generate MIX weights with NetSurfP-3.0</h2>
+<p class="hint">NetSurfP is an external service. GitHub Pages cannot reliably submit jobs or retrieve results from its website automatically. The consensus and CSV-to-weights conversion happen locally in your browser.</p>
+<div class="actions"><button type="button" id="prepare-consensus">Download consensus FASTA</button>
+<a href="https://services.healthtech.dtu.dk/services/NetSurfP-3.0/" target="_blank" rel="noopener noreferrer">Open NetSurfP-3.0 website</a></div>
+<p class="hint">Upload the downloaded <code>fastml_consensus.fasta</code> to NetSurfP. When the prediction is complete, choose <b>Export All → CSV</b> (not ZIP or ASA-only).</p>
+<label for="netsurfp-csv">Upload NetSurfP prediction CSV</label><input id="netsurfp-csv" type="file" accept=".csv,text/csv">
+<label for="rsa-threshold">Buried if fractional RSA is below</label><input id="rsa-threshold" type="number" min="0" max="1" step="0.01" value="0.10" style="width:110px">
+<div class="actions"><button type="button" id="generate-weights">Generate and download weight.txt</button></div>
+<p id="weights-status" class="hint" role="status"></p>
+<details><summary>Or supply an existing FastML weight.txt</summary><label for="weights-file">Upload weight.txt</label><input id="weights-file" type="file" accept=".txt,.tsv"><p class="hint">If both a NetSurfP CSV and weight.txt are supplied, the NetSurfP CSV takes precedence. The worker removes all-gap alignment columns and their weight rows before running FastML.</p></details>
+</section>
+<section><h2>4. Reconstruction settings</h2><label class="check"><input id="branch" type="checkbox" checked>Optimize branch lengths</label><label class="check"><input id="gamma" type="checkbox" checked>Use gamma distribution</label><label class="check"><input id="joint" type="checkbox">Compute joint reconstruction</label><p class="hint">MIX joint reconstruction currently crashes in the original native C++ implementation. Leave joint unchecked. Gamma and branch-length optimization should be matched to your comparison run.</p><label for="job-title">Job title</label><input id="job-title" type="text" value="NetSurfP MIX test" maxlength="100"></section>
 <div class="actions"><button type="submit" id="run">Run MIX test</button><button type="button" id="clear">Clear</button></div><p id="status" role="status"></p><p id="error" class="error" role="alert"></p>
-</form><p class="hint">The test results open in a separate results page and can be downloaded as a ZIP. The browser performs computation locally; GitHub Pages does not run a server-side FastML process.</p></main>
-<script src="fastml-store.js"></script><script>
+</form><p class="hint">The MIX results open in a separate page and can be downloaded as a ZIP. The browser performs computation locally; GitHub Pages does not run a server-side FastML process.</p></main>
+<script src="fastml-store.js"></script><script src="netsurfp-mix.js"></script><script>
 (() => {
 'use strict';const $=id=>document.getElementById(id);
 function parseFasta(text){let rows=[],cur=null;for(const line of text.split(/\r?\n/)){const v=line.trim();if(!v)continue;if(v.startsWith('>')){cur={name:v.slice(1).trim().split(/\s+/)[0],seq:''};rows.push(cur);}else{if(!cur)throw Error('Invalid FASTA header');cur.seq+=v.toUpperCase();}}if(rows.length<2)throw Error('At least two sequences required');if(rows.some(r=>!r.name||!r.seq||/[^ACDEFGHIKLMNPQRSTVWYBXZJUO?\-]/.test(r.seq)))throw Error('FASTA contains invalid residue characters');let lengths=new Set(rows.map(r=>r.seq.length));if(lengths.size!==1)throw Error('FASTA sequences are not aligned: different lengths');if(new Set(rows.map(r=>r.name)).size!==rows.length)throw Error('FASTA headers must have unique first-word names');return rows;}
 function validateWeights(text,n){const lines=text.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);if(lines.length!==n+1)throw Error(`Weights contain ${lines.length-1} position rows but alignment has ${n} columns`);const header=lines[0].split(/\s+/);if(header.length!==2||header[0]!=='EX_BURIED'||header[1]!=='EX_EXPOSED')throw Error('Expected weight header EX_BURIED EX_EXPOSED');for(let i=1;i<lines.length;i++){let fields=lines[i].split(/\s+/);if(fields.length!==2)throw Error(`Weights row ${i} must have two numbers`);let [a,b]=fields.map(Number);if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<0||Math.abs(a+b-1)>1e-6)throw Error(`Invalid weights at alignment column ${i}: sum must be 1`);}}
-$('clear').onclick=()=>{$('test-form').reset();$('error').textContent='';$('status').textContent='';};
+function downloadText(name,text){const blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+async function getPrepared(){
+ const f=$('msa-file').files[0];if(!f)throw Error('Upload the aligned FASTA first');
+ return NetSurfPMix.consensusFromMSA(await f.text());
+}
+$('prepare-consensus').addEventListener('click',async()=>{try{const c=await getPrepared();downloadText('fastml_consensus.fasta',c.fasta);$('weights-status').textContent=`Consensus: ${c.predictedLength} residues from ${c.originalLength} alignment columns; ${c.missingColumns.length} columns contain no standard amino acids.`;}catch(e){$('error').textContent=e.message;}});
+async function getWeights(msa,download){
+ const csv=$('netsurfp-csv').files[0];const supplied=$('weights-file').files[0];
+ if(csv){const c=NetSurfPMix.consensusFromMSA(msa);const threshold=Number($('rsa-threshold').value);const prediction=NetSurfPMix.convertCSV(await csv.text(),c,threshold);if(download){downloadText('weight.txt',prediction.weights);downloadText('netsurfp-column-map.tsv',prediction.audit);} $('weights-status').textContent=`Generated ${c.originalLength} weight rows: ${prediction.buried} buried, ${prediction.exposed} exposed, ${prediction.neutral} neutral (no standard amino acid).`;return prediction.weights;}
+ if(supplied){const weights=await supplied.text();if(download)downloadText('weight.txt',weights);return weights;}
+ throw Error('Upload the NetSurfP CSV result, or an existing weight.txt');
+}
+$('generate-weights').addEventListener('click',async()=>{try{$('error').textContent='';const f=$('msa-file').files[0];if(!f)throw Error('Upload the aligned FASTA first');await getWeights(await f.text(),true);}catch(e){$('error').textContent=e.message;}});
+$('clear').onclick=()=>{$('test-form').reset();$('error').textContent='';$('status').textContent='';$('weights-status').textContent='';};
 $('test-form').addEventListener('submit',async e=>{e.preventDefault();$('error').textContent='';$('status').textContent='Reading and validating input files…';$('run').disabled=true;try{
-const [msa,tree,weights]=await Promise.all(['msa-file','tree-file','weights-file'].map(id=>{const f=$(id).files[0];if(!f)throw Error(`Please select ${id}`);return f.text();}));
-const rows=parseFasta(msa);validateWeights(weights,rows[0].seq.length);if(!tree.trim().endsWith(';')||tree.indexOf('(')<0)throw Error('Newick tree must contain parentheses and end with a semicolon');
+const [msa,tree]=await Promise.all(['msa-file','tree-file'].map(id=>{const f=$(id).files[0];if(!f)throw Error(`Please select ${id}`);return f.text();}));
+const weights=await getWeights(msa,false);
+const rows=parseFasta(msa);if(!tree.trim().endsWith(';')||tree.indexOf('(')<0)throw Error('Newick tree must contain parentheses and end with a semicolon');
 for(const row of rows){if(!tree.includes(row.name))throw Error(`Taxon ${row.name} not found in tree`);}
 if(!$('branch').checked && $('gamma').checked)throw Error('This test cannot optimize gamma without branch-length optimization. Enable branch optimization or disable gamma.');
 const fields={msa:'/input/data.fas',tree:'/input/tree.txt',model:'MIX',isAligned:'aligned',joint:$('joint').checked?'on':'off',branch:$('branch').checked?'on':'off',gamma:$('gamma').checked?'on':'off',alpha:'optimize'};

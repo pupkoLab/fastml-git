@@ -12,7 +12,7 @@ textarea{display:block;width:100%;font:14px/1.4 Consolas,monospace;padding:8px}i
 input,select,button{font:inherit}.choices{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}.hint{font-size:12px;color:#666}
 h2{font-size:20px;margin-top:28px}.advanced{border-top:1px solid #ccc;margin-top:30px}.option{margin:13px 0}
 button{padding:7px 20px;background:#e4efff;color:#003399;border:1px solid #90abc2;font-weight:bold;cursor:pointer}
-.previous-results-section{margin:24px 0 32px;padding:18px 20px;border:1px solid #bbcbd9;border-radius:6px;background:#f5f8fc}
+.mix-section{border:1px solid #bbcbd9;border-radius:6px;padding:16px 20px;margin:16px 0;background:#f7fafd}.mix-section h2{margin:0 0 8px}.mix-section a{color:#174c83}.mix-section .actions{margin:12px 0}.mix-status{color:#165d3b;white-space:pre-wrap}.previous-results-section{margin:24px 0 32px;padding:18px 20px;border:1px solid #bbcbd9;border-radius:6px;background:#f5f8fc}
 .previous-results-section h2{margin:0 0 6px;font-size:19px;color:#003399}
 .previous-results-section .hint{margin:0 0 12px}
 .previous-results-section #import-status{margin:10px 0 0}
@@ -40,8 +40,20 @@ button:disabled{opacity:.5}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:
 <div class="field"><b style="color:#b00">OR</b></div>
 <div class="field"><label for="tree-file"><b>Upload phylogenetic tree file</b> (Newick format only)</label><input type="file" id="tree-file" accept=".tree,.tre,.nwk,.txt"></div>
 <div class="field"><h2>Model of substitution:</h2><select id="model" aria-label="Substitution model"></select></div>
+<section id="mix-section" class="mix-section" hidden aria-label="MIX structural accessibility weights">
+<h2>MIX model — NetSurfP-3.0 solvent accessibility</h2>
+<p class="hint">Aligned amino-acid sequences only. Download a consensus, submit it manually to NetSurfP-3.0, then upload the resulting CSV. FastML converts the predictions to MIX weights automatically when you click RUN.</p>
+<div class="actions"><button type="button" id="prepare-consensus">Download consensus FASTA</button><a href="https://services.healthtech.dtu.dk/services/NetSurfP-3.0/" target="_blank" rel="noopener noreferrer">Open NetSurfP-3.0</a></div>
+<p class="hint">On the NetSurfP website submit <code>fastml_consensus.fasta</code> (not the original gapped MSA), and download <b>Export All → CSV</b>.</p>
+<div class="field"><label for="netsurfp-csv"><b>Upload NetSurfP-3.0 prediction CSV</b></label><input id="netsurfp-csv" type="file" accept=".csv,text/csv"></div>
+<div class="field"><label for="rsa-threshold"><b>Buried if fractional RSA is below</b></label><input id="rsa-threshold" type="number" min="0" max="1" step="0.01" value="0.10" style="width:110px"></div>
+<div class="actions"><button type="button" id="generate-weights">Generate and download weight.txt (optional)</button></div>
+<details><summary>Or upload an existing FastML weight.txt</summary><div class="field"><label for="weights-file">Upload weight.txt</label><input id="weights-file" type="file" accept=".txt,.tsv"></div><p class="hint">NetSurfP CSV takes precedence if both files are selected.</p></details>
+<p id="weights-status" class="mix-status hint" role="status"></p>
+<p class="hint"><b>Known limitation:</b> MIX joint reconstruction crashes in the current native FastML implementation and is disabled here. Use marginal reconstruction.</p>
+</section>
 <div class="actions"><button id="submit-button" type="submit">RUN</button><button type="reset">Clear</button><button id="load-aa-example" type="button">Load Amino Acid Example</button><button id="download-node-launcher" type="button">Download Node Launcher</button></div>
-<p class="hint">Node launcher: includes inputs and WebAssembly modules. Requires Node.js 18+; unaligned inputs also require Kalign installed on your computer. Instructions in README.txt in zip folder</p>
+<p class="hint">Node launcher: includes inputs and WebAssembly modules. Requires Node.js 18+; unaligned inputs also require Kalign installed on your computer.</p>
 <p id="progress" class="hint" role="status"></p><p id="error" class="error" role="alert"></p>
 <section class="advanced"><h2><u>Advanced options</u></h2>
 <div class="option"><label><input type="checkbox" id="branch" checked> Optimize Branch Lengths</label></div>
@@ -51,7 +63,7 @@ button:disabled{opacity:.5}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:
 <div class="option"><label><input type="checkbox" id="joint" checked> Compute also joint reconstruction</label></div>
 <div class="field"><label for="job-title">Job title (Optional)</label><input id="job-title" type="text" size="44" maxlength="100"><p class="hint">Enter a descriptive job title for your FastML query.</p></div>
 </section><div class="actions"><button type="submit">RUN</button><button type="reset">Clear</button></div></form></main>
-<script src="fastml-store.js"></script><script src="fastml-archive.js"></script><script src="fastml-launcher.js"></script><script src="prepare-fastml.js"></script><script>
+<script src="fastml-store.js"></script><script src="fastml-archive.js"></script><script src="fastml-launcher.js"></script><script src="prepare-fastml.js"></script><script src="netsurfp-mix.js"></script><script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -78,8 +90,38 @@ NS------TWHTNKT----------------KGLNDTGINGT--II-LPCRIKQIAILRLEVGKAMYAPPPIKQQRCESY
 >AB287368.B
 NS------SWYENGS-SIWY------------SINNTTEN----IT-LPCRIKQIINMWQGVGKAMYAPPIAGQIKCSSNITGLLLTRDGGGDGNND------S-----EIFRPEGGNMK`;
   const aminoAcidTree = '(DQ056417.C:0.385001676320433,(AY901967.C:0.439181229824069,(AB287368.B:0.350054934966739,(DQ886037.B:0.382948002552644,(EF514699.B:0.409102812594311,DQ358805.B:0.405844325566786):0.00873314505308399):0.0327495987899325):0.424904820901794):0.0114267685208704);';
-  const models = {aa:[['JTT','JTT (default)'],['LG','LG'],['cpREV','cpREV'],['WAG','WAG'],['Dayhoff','Dayhoff'],['mtREV', 'mtREV']],nuc:[['JC_Nuc','JC69 (default)']],codon:[['empiriCodon','Empirical codon (default)']]};
-  function updateModels(){const type=document.querySelector('[name="seq-type"]:checked').value;$('model').replaceChildren(...models[type].map(([value,label])=>new Option(label,value)));}
+  const models = {aa:[['JTT','JTT (default)'],['LG','LG'],['cpREV','cpREV'],['WAG','WAG'],['Dayhoff','Dayhoff'],['mtREV', 'mtREV'],['MIX','MIX — buried/exposed (NetSurfP-3.0)']],nuc:[['JC_Nuc','JC69 (default)']],codon:[['empiriCodon','Empirical codon (default)']]};
+  function updateModels(){const type=document.querySelector('[name="seq-type"]:checked').value;$('model').replaceChildren(...models[type].map(([value,label])=>new Option(label,value)));updateMixUI();}
+  function isMix(){return $('model').value==='MIX';}
+  function updateMixUI(){
+    const mix=isMix();$('mix-section').hidden=!mix;
+    if(mix){$('joint').checked=false;$('joint').disabled=true;}
+    else $('joint').disabled=false;
+    $('download-node-launcher').disabled=mix;
+    $('download-node-launcher').title=mix?'MIX is currently supported in the browser; Node MIX launcher is not integrated yet.':'';
+  }
+  $('model').addEventListener('change',updateMixUI);
+  function downloadMixText(name,text){const b=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+  async function mixInput(){
+    if(document.querySelector('[name="seq-type"]:checked').value!=='aa')throw Error('MIX requires amino-acid sequences.');
+    if(document.querySelector('[name="aligned"]:checked').value!=='aligned')throw Error('MIX requires an aligned protein FASTA. Please align the MSA first.');
+    return getInput('msa-text','msa-file','aligned amino-acid FASTA');
+  }
+  async function mixWeights(msa,download=false){
+    const csv=$('netsurfp-csv').files[0],file=$('weights-file').files[0];
+    if(csv){
+      const info=NetSurfPMix.consensusFromMSA(msa),cutoff=Number($('rsa-threshold').value);
+      if(!$('rsa-threshold').value.trim())throw Error('Enter an RSA cutoff (0 to 1).');
+      const result=NetSurfPMix.convertCSV(await csv.text(),info,cutoff);
+      $('weights-status').textContent=`Weights: ${info.originalLength} alignment columns; ${result.buried} buried, ${result.exposed} exposed, ${result.neutral} neutral.`;
+      if(download){downloadMixText('weight.txt',result.weights);downloadMixText('netsurfp-column-map.tsv',result.audit);}
+      return {weights:result.weights,audit:result.audit};
+    }
+    if(file){const weights=await file.text();if(download)downloadMixText('weight.txt',weights);return {weights};}
+    throw Error('MIX requires a NetSurfP CSV or a precomputed weight.txt.');
+  }
+  $('prepare-consensus').addEventListener('click',async()=>{try{$('error').textContent='';const c=NetSurfPMix.consensusFromMSA(await mixInput());downloadMixText('fastml_consensus.fasta',c.fasta);$('weights-status').textContent=`Consensus: ${c.predictedLength} residues from ${c.originalLength} alignment columns; ${c.missingColumns.length} columns without standard amino acids.`;}catch(e){$('error').textContent=e.message;}});
+  $('generate-weights').addEventListener('click',async()=>{try{$('error').textContent='';await mixWeights(await mixInput(),true);}catch(e){$('error').textContent=e.message;}});
   function updateGamma(){const enabled=$('gamma').checked;$('gamma-options').hidden=!enabled;$('alpha-value').disabled=!enabled||document.querySelector('[name="alpha-mode"]:checked').value!=='user';}
   document.querySelectorAll('[name="seq-type"]').forEach(x=>x.addEventListener('change',updateModels));
   document.querySelectorAll('[name="alpha-mode"]').forEach(x=>x.addEventListener('change',updateGamma));
@@ -92,13 +134,14 @@ NS------SWYENGS-SIWY------------SINNTTEN----IT-LPCRIKQIINMWQGVGKAMYAPPIAGQIKCSSN
     updateModels();
     $('error').textContent='';$('progress').textContent='Amino acid example loaded. Ready to run.';
   });
-  $('fastml-form').addEventListener('reset',()=>setTimeout(()=>{updateModels();updateGamma();$('error').textContent='';$('progress').textContent='';},0));
+  $('fastml-form').addEventListener('reset',()=>setTimeout(()=>{updateModels();updateGamma();$('weights-status').textContent='';$('error').textContent='';$('progress').textContent='';},0));
   updateModels();updateGamma();
   async function getInput(textId,fileId,label){const text=$(textId).value.trim();const file=$(fileId).files[0];const result=text||(file?await file.text():'');if(!result.trim())throw new Error(`Please provide ${label}.`);return result;}
   $('download-node-launcher').addEventListener('click',async()=>{
     const button=$('download-node-launcher');button.disabled=true;
     $('error').textContent='';$('progress').textContent='Preparing Node launcher…';
     try {
+      if(isMix())throw new Error('The Node MIX launcher is not integrated yet. Use RUN in the browser.');
       const msa=await getInput('msa-text','msa-file','FASTA sequences');
       const tree=await getInput('tree-text','tree-file','a Newick tree');
       if(!/^\s*>/m.test(msa))throw new Error('Sequence input must be in FASTA format.');
@@ -133,13 +176,26 @@ NS------SWYENGS-SIWY------------SINNTTEN----IT-LPCRIKQIINMWQGVGKAMYAPPIAGQIKCSSN
       if($('gamma').checked&&mode==='user'&&!(Number(alpha)>0))throw new Error('Please provide a positive alpha value.');
       const model=$('model').value,aligned=document.querySelector('[name="aligned"]:checked').value;
       if(aligned==='not-aligned'&&document.querySelector('[name="seq-type"]:checked').value==='codon')throw new Error('Codon-aware alignment is not supported. Please supply an aligned codon MSA.');
+      if(model==='MIX'&&aligned!=='aligned')throw new Error('MIX requires an already aligned protein FASTA.');
+      if(model==='MIX'&&$('joint').checked)throw new Error('MIX joint reconstruction is not currently supported.');
+      let mixData=null;
+      if(model==='MIX'){
+        const parsed=NetSurfPMix.parseFasta(msa);
+        if(parsed.records.some(r=>/[^ACDEFGHIKLMNPQRSTVWYBXZJUO?\-]/.test(r.seq)))throw new Error('MIX FASTA contains invalid residue characters.');
+        mixData=await mixWeights(msa);
+        // The standalone MIX worker expects a row for each original alignment column.
+        const nRows=mixData.weights.trim().split(/\r?\n/);
+        if(nRows.length!==parsed.length+1)throw new Error(`MIX weights contain ${nRows.length-1} rows; expected ${parsed.length}.`);
+        if(!/^EX_BURIED\s+EX_EXPOSED$/.test(nRows[0].trim()))throw new Error('Incorrect MIX weight.txt header.');
+        for(let i=1;i<nRows.length;i++){const tokens=nRows[i].trim().split(/\s+/).map(Number);if(tokens.length!==2||tokens.some(x=>!Number.isFinite(x)||x<0)||Math.abs(tokens[0]+tokens[1]-1)>1e-6)throw new Error(`Invalid MIX weights at alignment column ${i}.`);}
+      }
       const fields={msa:'/input/data.fas',tree:'/input/tree.txt',model,isAligned:'aligned',joint:$('joint').checked?'on':'off',branch:$('branch').checked?'on':'off',gamma:$('gamma').checked?'on':'off',alpha,treeMethod:'',structure:'',PDB:'',chain:'',job_title:$('job-title').value.trim()};
       FastMLPrepare.validateFastMLOptions(fields);
       const preParam=Object.entries(fields).filter(([,value])=>value!=='').map(([key,value])=>`${key} ${value}`).join('\n')+'\n';
       const jobId=(globalThis.crypto&&crypto.randomUUID)?crypto.randomUUID():`${Date.now()}-${Math.random()}`;
       $('progress').textContent='Saving job and opening results…';
-      await FastMLStore.save(jobId,{msa,tree,preParam,joint:$('joint').checked,outputs:{},log:'',status:'queued',stage:'queued',message:'Waiting to start',jobTitle:fields.job_title,aligned,startedAt:Date.now(),alignmentName:$('msa-text').value.trim()?'Pasted FASTA':($('msa-file').files[0]?.name||'FASTA'),model,branch:fields.branch,gamma:fields.gamma,alpha});
-      location.href=`results.html?job=${encodeURIComponent(jobId)}`;
+      await FastMLStore.save(jobId,{msa,tree,preParam,joint:$('joint').checked,weights:mixData?.weights,outputs:mixData?{'weight.txt':mixData.weights,...(mixData.audit?{'netsurfp-column-map.tsv':mixData.audit}:{})}:{},log:'',status:'queued',stage:'queued',message:'Waiting to start',jobTitle:fields.job_title,aligned,startedAt:Date.now(),alignmentName:$('msa-text').value.trim()?'Pasted FASTA':($('msa-file').files[0]?.name||'FASTA'),model,branch:fields.branch,gamma:fields.gamma,alpha});
+      location.href=`${model==='MIX'?'mix-test-results.html':'results.html'}?job=${encodeURIComponent(jobId)}`;
     }catch(error){$('error').textContent=error.message;$('progress').textContent='';}finally{buttons.forEach(x=>x.disabled=false);}
   });
 })();

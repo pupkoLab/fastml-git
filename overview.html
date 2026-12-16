@@ -1,0 +1,182 @@
+<html>
+
+<head>
+<META NAME="date" CONTENT="2009-11-8">
+<META NAME="author" CONTENT=" ">
+<META NAME="keywords" CONTENT=" ">
+<META NAME="description" CONTENT=" ">
+<link rel="stylesheet" type="text/css" href="fastml.css" />
+
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-28067120-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+
+</head>
+<title>The FASTML Server - Server for computing Maximum Likelihood
+ancestral sequence reconstruction - overview</title>
+<body onLoad="init()" bgcolor="#F2F2F2"  align=left  marginheight=0 marginwidth=0 topmargin=0 leftmargin=0 rightmargin=0>
+<table cols=2 cellspacing=0 cellpadding=10  width=750 border=0>
+   <tr align=left>
+
+   <td width=125 ALIGN= center VALIGN=top bgcolor="#99CCFF">
+
+   <script language="javascript" src="title.js"> </script>
+   </td>
+
+ <!--MAIN RIGHT COLUMN (NON YELLOW BACKGROUND)-->
+   <td width=625>
+
+<h1 align=center><font face="Comic Sans MS" size="6" color="#003399">
+		FastML Overview</font> </h1>
+<font face=Verdana size=4>
+<a name="top"></a>
+<br><br>
+<ul shape="square">
+<li><b><a href="#intro">Introduction</a></li></b>
+<li><a href="#meth1"><b>Methodolgy</a></b></li>
+ 	 <ul>
+        <li><a href="#CharReconst">Character reconstruction</a></li>
+        <li><a href="#IndelReconst">Reconstruction of indels</a></li>
+     </ul>
+<li><b><a href="#input">Input</a></li></b>
+<li><b><a href="#output">Output</a></li></b>
+	<ul>
+        <li><a href="#TreeNewk">Tree in Newick format</a></li>
+		<li><a href="#TreeAncest">Tree in Ancestral format</a></li>
+		<li><a href="#MatginAncestSeq">Ancestral sequences according to the joint probabilities</a></li>
+		<li><a href="#JointAncestSeq">Ancestral sequences according to the marginal probabilities</a></li>
+		<li><a href="#MarginalProb">The probabilities of the marginal reconstruction</a></li>
+		<li><a href="#Graphical">Graphical output</a></li>
+	</ul>
+</ul>
+</p><p><br><br></p>
+<a NAME="intro"></a>
+<font face=Verdana size=4 color=#871F78><b>Introduction</b></font><br>
+<font face=Verdana size=3>
+<p align="justify">
+The FastML server is a bioinformatics tool for the reconstruction of ancestral sequences based on the phylogenetic relations between homologous sequences. The server runs two algorithms that reconstruct the ancestral sequences with emphasis on the accurate reconstruction of both indels and characters. For character reconstruction the FastML algorithm [<a href="#ref1">1</a>-<a href="#ref2">2</a>] is used and efficiently reconstructs ancestral sequences for each internal node of the tree. Both joint and the marginal reconstructions are provided. For indels reconstruction first, the sequences are coded according to the indel events detected within the multiple sequence alignment (MSA) [<a href="#ref3">3</a>] and then a state-of-the-art likelihood model is used to reconstruct ancestral indels states [<a href="#ref4">4</a>]. This server results in the most probable sequences, together with posterior probabilities for each character and indel at each sequence position for each internal node of the tree. FastML is generic and is applicable for any type of molecular sequences (nucleotide, protein, or codon sequences). One of the advantages of FastML in comparison to other methods is the integration of reliable reconstruction of both indels and characters.</p><p><br><br></p>
+<a NAME="meth1"></a>
+<font face=Verdana size=4 color=#871F78><b>Methodology</b></font><br>
+<font face=Verdana size=3>
+<p align="justify">Given a multiple sequence alignment (MSA) and optionally a phylogenetic tree, FastML runs two algorithms that reconstruct the ancestral sequences for each internal node of the tree.</p>
+<ul>
+   <a name="CharReconst"></a>
+   <b><u>Character reconstruction</u></b><br>
+   <p align="justify">Two methods are implemented: the joint and the
+   marginal. In the joint reconstruction, one finds the set of all the
+   internal nodes sequences.  In the marginal reconstruction, one infers
+   the most likely sequence in a specific internal node. The results of
+   these two estimation methods are not necessarily the same [<a
+   href="#ref1">1</a>-<a href="#ref2">2</a>].  Both methods based on
+   maximum likelihood (ML) algorithms and on an empirical Bayesian approach taking into account the rate variation among sites of the MSA. </p>
+</ul>
+<ul>
+   <a name="IndelReconst"></a>
+   <b><u>Reconstruction of indels</u></b><br>
+   <p align="justify">A two steps approach is used in order to take into account the dependency among sites:
+   <ol><br>
+   <li><b>Indels coding</b><br><p align="justify">
+   In this step, the input MSA is coded into indels matix. We have used
+   an efficient implementation of a coding scheme similar to the so
+   called "Simple indel coding" as suggested by Simmons and Ochoterena [<a href="#ref3">3</a>]
+   and later modified and implemented in several other algorithms
+   (Young and Healy 2003, Muller 2006). In this approach, each indel
+   with different start and/or end positions is considered to be a
+   separate character. The presence/absence of these indel characters is
+   the resulting phyletic pattern matrix.</p><br>
+   <li><b>Indels reconstruction</b><br><p align="justify"> 
+In this step, the evolutionary analysis of indels is performed. Given the presence and absence matrix (phyletic pattern) of indels in the extant sequences the algorithms reconstructs the ancestral state of the indel in each internal node of the tree (hypothesized extinct sequence). It is assumed that the observed pattern of indels is the result of deletions and insertions dynamics along a phylogenetic tree. Our state-of-the-art inference methodology is based likelihood-based mixture model that allows variable rates of insertions and deletions among indel sites to reliably capture the underlying evolutionary processes [<a href="#ref4">4</a>]. In this approach the posterior probability of indel presence (gap) is computed for each indel site and each node. Alternatively, users can select to reconstruct the ancestral states of the indels based on the maximum parsimony approach while choosing in a user-adjustable parameter the assumed cost matrix. The parsimonious ancestral reconstruction is based on the Sankoff algorithm (Sankoff 1975). In this approach the parsimonious assignment of indel presence (gap) is computed for each indel site and each node.</p>
+</ol>
+</ul>
+</p><p><br><br></p>
+<a NAME="input"></a>
+<font face=Verdana size=4 color=#871F78><b>Input</b></font><br>
+<font face=Verdana size=3>
+<p align="justify">FastML requires only a multiple sequence alignment
+(MSA) as input. The MSA can be in any type of molecular sequences
+(nucleotide, protein, or codon sequences). The sequences may be in <a
+href="http://en.wikipedia.org/wiki/FASTA_format">fasta format</a>
+only. If you are working with other sequence file formats such as
+Clustal, Phylip, etc., we suggest using software such as <A
+href="http://www.mbio.ncsu.edu/bioedit/bioedit.html" target="_blank">Bioedit</A> to convert your format to fasta. </p><p><br><br></p>
+<b><u>Advanced Options and Details</u></b><br>
+<UL>
+<li><b>Generating the phylogenetic tree</b><br><p align="justify">
+The ancestral sequence reconstruction is based on a phylogeny that
+should be consistent with the input MSA. The user may provide a
+phylogenetic tree file (in <a
+href="http://en.wikipedia.org/wiki/Newick_format" target="_blank">Newick format</a>) as input. Alternatively, the user is allowed to choose between two methods for phylogeny reconstruction: (1)  The neighbor joining (NJ) [<a href="#ref5">5</a>] algoirhtm as implemented in the FastML program; or (2) a maximum likelihood (ML) algorithms as implemented in Raxml/Phyml [] programs. In either case, the branch lengths are optimized based on the  ML approach and using an expectation maximization (EM) algorithm [].
+<li><b>Evolutionary models</b><br><p align="justify">
+FastML implements an assembly of different evolutionary models according the type of the molecular sequences. 
+For nucleotides four evolutionary models were implemented in the FastML server: (i) the Juke and Cantor 69 model (JC69), which assumes equal base frequencies and equal substitution rates [<a href="#ref6">6</a>]. (ii) The Tamura 92 model that uses only one parameter, which captures variation in G-C content []. (iii) The HKY85 model, which distinguishes between transitions and transversions and allows unequal base frequencies [<a href="#ref7">7</a>]. (iv) The General Time Reversible (GTR) model, which is the most general time-reversible model. The GTR parameters consist of an equilibrium base frequency vector, giving the frequency at which each base occurs at each site, and the rate matrix [<a href="#ref8">8</a>]. 
+<p align="justify">For amino acid sequences different matrices are available including JTT [<a href="#ref9">9</a>], Dayhoff [<a href="#ref10">10</a>], WAG [<a href="#ref11">11</a>], LG [<a href="#ref12">12</a>]. The WAG matrix has been inferred from a large database of sequences comprising a broad range of protein families and is thus suited for distantly related amino acid sequences [<a href="#ref11">11</a>]. The LG [<a href="#ref12">12</a>], incorporates variability of evolutionary rates across sites in the matrix, and was shown to outperform other substitutions matrices for proteins.  Moreover, two context dependents matrices are available: the mtREV [<a href="#ref13">13</a>] and cpREV [<a href="#ref14">14</a>] matrices that are suitable for mitochondrial, and chloroplast DNA-encoded proteins, respectively. 
+<p align="justify">For codon sequences both theoretical [M8 -<a href="#ref15">15</a>] and empirical models were integrates [<a href="#ref16">16</a>].
+</UL>
+</p><p><br><br></p>
+
+<a NAME="output"></a>
+<font face=Verdana size=4 color=#871F78><b>Output</b></font><br>
+<font face=Verdana size=3>
+FastML directs you to a web page called "FastML Job Status Page". This web page is automatically updated every 30 seconds, showing messages regarding the different stages of the server activity. When the calculation finishes, several links appear. 
+<ul>
+   <li><a name="TreeNewk"></a>
+   <b><u>Tree in Newick format:</b></u><p align="justify"> The reconstructed phylogeny in newick format, including the names used for the leaves and internal nodes.
+   <li><a name="TreeAncest"></a>
+   <b><u>Tree in Ancestral format:</b></u><p align="justify"> The reconstructed phylogeny in ancestral format in which the parent node and the children nodes of each node of the tree, are specified.
+   <li><a name="JointAncestSeq"></a>
+   <b><u>Ancestral sequences according to the joint probabilities:</b></u><p align="justify"> An MSA file (clustalW format) that contains the most probable ancestral sequences according to the joint reconstruction.
+<li><a name="MatginAncestSeq"></a>
+   <b><u>Ancestral sequences according to the marginal probabilities:</b></u><p align="justify"> An MSA file (clustalW format) that contains the most probable ancestral sequences according to the marginal reconstruction.
+<li><a name="MarginalProb"></a>
+   <b><u>The probabilities of the marginal reconstruction:</b></u><p align="justify"> This file contains the reconstruction marginal probabilities of each character in each site of the MSA, for each ancestral node. The possible reconstructed characters are ordered from the most probable to the least probable one.
+<li><a name="Graphical"></a>
+   <b><u>FastML provides a rich graphical output that includes:</b></u><p align="justify"> (1) projection of the ancestral sequences onto the phylogeny;(2) color-scaled projection of the marginal probabilities at each internal node of the tree onto the most probable reconstructed sequence; (3) color-scaled projection of the joint probabilities of the most probable reconstructed sequences onto the multiple sequence alignment; (4) A graphical logo of all possible alternative reconstructions. 
+
+</ul>
+<p align="justify"><font face=Verdana size=4 color=#871F78><b>References</b></font><br>
+<ol>
+<li><a name="ref1">Pupko, T., et al., A branch-and-bound algorithm for the inference of ancestral amino-acid sequences when the replacement rate varies among sites: Application to the evolution of five gene families. Bioinformatics, 2002. 18(8): p. 1116-23.
+<li><a name="ref2">Pupko, T., et al., A fast algorithm for joint reconstruction of ancestral amino acid sequences. Mol Biol Evol, 2000. 17(6): p. 890-6.
+<li><a name="ref3">Simmons, M.P. and H. Ochoterena, Gaps as characters in sequence-based phylogenetic analyses. Syst Biol, 2000. 49(2): p. 369-81.
+<li><a name="ref4">Cohen, O. and T. Pupko, Inference and characterization of horizontally transferred gene families using stochastic mapping. Mol Biol Evol, 2010. 27(3): p. 703-13.
+<li><a name="ref5">Saitou, N. and Nei, M. (1987) Mol. Biol. Evol., 4, 406-425.
+<li><a name="ref6">Tamura,K. (1992) Mol. Biol. Evol., 9, 678-687.
+<li><a name="ref7">Hasegawa,M., Kishino,H. and Yano,T. (1985) J. Mol. Evol., 22, 160-174.
+<li><a name="ref8">Tavare,S. (1986) Lect. Math. Life Sci., 17, 57-86.
+<li><a name="ref9">Jones, D.T., W.R. Taylor, and J.M. Thornton, The rapid generation of mutation data matrices from protein sequences. Comput Appl Biosci, 1992. 8(3): p. 275-82.
+<li><a name="ref10">Dayhoff, M., R. Schwartz, and B. Orcutt, A Model of Evolutionary Change in Proteins. Atlas of protein sequence and structure, 1972. 5: p. 345-352.
+<li><a name="ref11">Whelan, S. and N. Goldman, A general empirical model of protein evolution derived from multiple protein families using a maximum-likelihood approach. Mol Biol Evol, 2001. 18(5): p. 691-9.
+<li><a name="ref12">Le, S.Q. and O. Gascuel, An improved general amino acid replacement matrix. Mol Biol Evol, 2008. 25(7): p. 1307-20.
+<li><a name="ref13">Adachi, J. and M. Hasegawa, Model of amino acid substitution in proteins encoded by mitochondrial DNA. J Mol Evol, 1996. 42(4): p. 459-68.
+<li><a name="ref14">Adachi, J., et al., Plastid genome phylogeny and a model of amino acid substitution for proteins encoded by chloroplast DNA. J Mol Evol, 2000. 50(4): p. 348-58.
+<li><a name="ref15">Yang, Z., et al., Codon-substitution models for heterogeneous selection pressure at amino acid sites. Genetics, 2000. 155(1): p. 431-49.
+<li><a name="ref16">Schneider, A., G.M. Cannarozzi, and G.H. Gonnet, Empirical codon substitution matrix. BMC Bioinformatics, 2005. 6: p. 134.
+</ul>
+<br>
+<br>
+<center><a href="#top">To the top</a>
+
+<br><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><br><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR><BR>
+
+
+
+</table>
+</body>
+
+</html>
+
+
+
+
+
+

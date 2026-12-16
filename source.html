@@ -1,0 +1,136 @@
+<html>
+
+<head>
+<META NAME="date" CONTENT="2012-02-8">
+<META NAME="author" CONTENT="Haim Ashkenazy,Osnat Penn,Adi Doron-Faigenboim,Ofir Cohen,Gina Cannarozzi,Oren Zomer,Tal Pupko">
+<META NAME="keywords" CONTENT="ASR, Ancestral sequence reconstruction,likelihood, indels">
+<META NAME="description" CONTENT=" ">
+<link rel="stylesheet" type="text/css" href="fastml.css" />
+
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-28067120-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+<font face="verdana">
+<table width="100%" height=10% border="0"> <!-- bgcolor=#F7F1E6  rgb(86,7,139)-->
+<tr>
+	<td width=10% rowspan=5 align=left>
+		<A href="/fastml"><img src="FastML_logo.jpg"alt="FastML Logo" width="300" height="150"  valign=top BORDER=0></A><br></td>
+	<td width=80% valign=right align=left><font face="Comic Sans MS" size="8" COLOR="#003399">The FASTML Server<br></font><font color=#725A5A face="Verdana" size=5>Server for computing Maximum Likelihood<br>ancestral sequence reconstruction<br></font></td>	
+
+</tr><tr></tr><tr></tr><tr></tr><tr>
+	<td colspan=3 valign=bottom align=left><span class="title_menu">
+	<a href="index.html">Home</a>
+	&nbsp;&nbsp;&nbsp;<a href="overview.html">Overview</a>
+	&nbsp;&nbsp;&nbsp;<a href="gallery.html">Gallery</a>
+	&nbsp;&nbsp;&nbsp;<a href="source.html">FastML program</a>
+	&nbsp;&nbsp;&nbsp;<a href="credits.html">Citing & Credits</a>
+	</span></td> 
+
+</tr>
+</table>
+<hr>
+<div id="container">
+<title>The FASTML Server - Server for computing Maximum Likelihood
+ancestral sequence reconstruction - Source code</title>
+</head>
+
+
+<h1 align=center><font face="Comic Sans MS" size="6" COLOR="#003399">New FastML Program</font> <br>
+
+<h3>Overview</h3>
+		The FastML server is a bioinformatics tool for the reconstruction of ancestral sequences based on the phylogenetic relations between homologous sequences. The server runs several algorithms that reconstruct the ancestral sequences with emphasis on an accurate reconstruction of both indels and characters (see <a href="http://fastml.tau.ac.il/overview.php">Overview</a>).  When citing the program, please use the same references as for the <a href="http://fastml.tau.ac.il/credits.php">FastML web-server</a>.
+		<br><br> * Please note that dataset size is limited to <u>200</u> sequences.
+		<br><br>
+		1. Download the <a href="source/fastML.exe">FastML windows executable</a> or <a href="source/fastml">Linux executable</a>  <br>
+		2. <a href="#run">Usage<br></a><br><br>
+		<br>
+
+<a NAME=run><font face=Verdana size=4><b><u>Usage</u></b></font></a><br>
+<blockquote>
+<b>USAGE:</b> fastML.exe <b>parameterFile</b>
+<blockquote>
+<b><font color="red">Required parameters:</b></font></p>
+<blockquote>
+ <b>parameterFile</b>&nbsp;&nbsp;&nbsp;&nbsp;FastML parameter file</p>
+</blockquote>
+<b><font color="red">About Parameter file:</b></font></p>
+<blockquote>
+Download <a href="source/paramFileExample.txt" download>Example parameter file</a>. <br><br>
+<b>The following are the parameters used by the parameter file:</b><br><br>
+<b>Obligatory:</b><br><br>
+<u>treefile</u> - Tree file address (newick format)<br><br>
+<u>seqfile</u> - Multiple sequence alignment file address (fasta format)<br><br>
+<b>Optional:</b><br><br>
+<u>Modelweightsfile</u> - Weight file to be used only with the MIX model (see example)<br><br>
+&nbsp;&nbsp;&nbsp;Download <a href="source/weight.txt" download>Example weight file</a>. <br><br>
+<u>outTreeFileNewick</u> - Output tree (Newick format)<br><br>
+<u>outTreeFileAncestor</u> - Ancestor file that names the internal nodes<br><br>
+<u>outFile_prob_joint</u> - Likelihood file for joint reconstruction<br><br>
+<u>outFile_prob_marginal</u> - Likelihood file for marginal reconstruction<br><br>
+<u>outFile_seq_joint</u> - joint reconstruction sequences<br><br>
+<u>outFile_seq_marginal</u> - Marginal reconstruction sequences<br><br>
+<u>reportFile - Run report</u> (contains error report if any occured)<br><br>
+<u>seqOutputFormat</u> - Sequence output format fasta/mase/clustal/molphy/phylip/nexus<br><br>
+<u>distributionName</u> - Rate variation distribution hom/gam (homogenic/gamma)<br><br>
+<u>boundMethod</u> - max/sum/both used for the joint reconstruction with gamma distribution<br><br> 
+(for more information regarding this parameter see:
+"A branch-and-bound algorithm for the inference of ancestral amino-acid sequences when the replacement rate varies among sites: application to the evolution of five gene families." Pupko T. et al)<br><br>
+<u>modelName</u> - model name DAY(Dayhoff)/LG/JTT/REV/CPREV/WAG/HKY/TAMURA92/NYCODON/NUCJC/AAJC/EMPIRICODON/MIX(new model, uses weight file)<br><br>
+<u>gammaCategies</u> - Number of district categories for the gamma distribution<br><br>
+<u>optimizeBrLenOnStartingTree</u> - 1/0 (yes/no) optimization of branch length of the tree<br><br>
+
+</blockquote>
+<br><br><hr>
+<a NAME=license>
+<font color="red"><b><u>License:</b></u><br></font>
+Copyright (C) 2012 Tal Pupko  <a href="mailto:TalP@post.tau.ac.il">TalP@post.tau.ac.il</a>.
+<br>
+<p>This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 of the License, or
+(at your option) any later version.</p>
+          
+<p>This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.</p>
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html" target="license">https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html.</a>
+
+<!--
+<font face=Verdana size="4" color='red'><b><u>Copyrights:</u></b><br></font>
+<UL>
+<font face=Verdana size=2>
+<LI><b>To modify the code, or use parts of it for other purposes, permission is requested. Please contact <a href=mailto:talp@post.tau.ac.il>Tal Pupko</a></b>
+-->
+<br></LI>
+</font></LI>
+</UL></FONT>
+<hr>
+<br><br>
+<center>
+<font face="Comic Sans MS" COLOR="#91219E"><b>For any problems or questions please contact us at <a href=mailto:bioSequence@tauex.tau.ac.il>
+bioSequence@tauex.tau.ac.il.</a><b><br></font><br><br></center>
+</font>
+</table>
+</body>
+
+</html>
+
+
+
+
+
+
+

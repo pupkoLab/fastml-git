@@ -1,0 +1,78 @@
+<html>
+
+<head>
+<META NAME="date" CONTENT="2012-02-8">
+<META NAME="author" CONTENT="Haim Ashkenazy,Osnat Penn,Adi Doron-Faigenboim,Ofir Cohen,Gina Cannarozzi,Oren Zomer,Tal Pupko">
+<META NAME="keywords" CONTENT="ASR, Ancestral sequence reconstruction,likelihood, indels">
+<META NAME="description" CONTENT=" ">
+<link rel="stylesheet" type="text/css" href="fastml.css" />
+
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-28067120-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+<font face="verdana">
+<table width="100%" height=10% border="0"> <!-- bgcolor=#F7F1E6  rgb(86,7,139)-->
+<tr>
+	<td width=10% rowspan=5 align=left>
+		<A href="/fastml"><img src="FastML_logo.jpg"alt="FastML Logo" width="300" height="150"  valign=top BORDER=0></A><br></td>
+	<td width=80% valign=right align=left><font face="Comic Sans MS" size="8" COLOR="#003399">The FASTML Server<br></font><font color=#725A5A face="Verdana" size=5>Server for computing Maximum Likelihood<br>ancestral sequence reconstruction<br></font></td>	
+
+</tr><tr></tr><tr></tr><tr></tr><tr>
+	<td colspan=3 valign=bottom align=left><span class="title_menu">
+	<a href="index.html">Home</a>
+	&nbsp;&nbsp;&nbsp;<a href="overview.html">Overview</a>
+	&nbsp;&nbsp;&nbsp;<a href="gallery.html">Gallery</a>
+	&nbsp;&nbsp;&nbsp;<a href="source.html">FastML program</a>
+	&nbsp;&nbsp;&nbsp;<a href="credits.html">Citing & Credits</a>
+	</span></td> 
+
+</tr>
+</table>
+<hr>
+<title>The FASTML Server - Server for computing Maximum Likelihood
+ancestral sequence reconstruction - gallery</title>
+<div id="container">
+
+<h1 align=center><font face="Comic Sans MS" size="6" color="#003399">
+		FastML Gallery</font> </h1>
+<font face=Verdana size=4>
+<a name="top"></a>
+<br><br>
+<font face=Verdana size=4>
+<p align="justify">
+<p align="center">
+<b> Click <a href="http://fastml.tau.ac.il/gallery/output.php" target="_blank">here</a> to view an example output page for ancestral sequence reconstruction of HIV-1.</p></b>
+<br><br>
+<p align="justify">
+Reconstructing ancestral sequences of HIV-1 is a challenging task due to its fast rate of evolution. Nevertheless, ancestral sequence reconstruction (ASR) was suggested to be of great value to HIV-1 vaccine design that aims to elicit an immune response against a broad spectrum of contemporary viral strains [e.g., 1]. Specifically, the envelope protein (Env) exhibits an extraordinary diversity (up to 35% diversity among different HIV-1 subtypes), which is attributed to mutational escape of the virus from the host immune system. The viral high mutation rate is also responsible for the ability of the virus to acquire resistance to drug treatments, and is also a major obstacle towards developing an efficient vaccine.</p>
+<p align="justify">
+Here we illustrate the ability of FastML to reconstruct ancestral Env sequences. We run FastML on a sample of HIV-1 group M sequences from subtypes B and C taken from a previous study [2]. Our analysis is focused on the marginal reconstruction of the ancestral sequences of subtype C, which is the most prevalent subtype and accounts for nearly half of all infections globally, and subtype B, which is predominant in the western world and accounts for about 12% of global infections. Sequences were aligned using MAFFT [3]. Several differences were found between the clade B and clade C ancestral sequences, including both different character assignments and different indels.</p>
+<p align="justify">
+The different reconstruction is visually presented by the logo of the posterior probability at ancestral node of <a href="http://fastml.tau.ac.il/gallery/prob.marginal.N33_probability_scale.pdf" terget="_blank">subtype B (N33)</a> and <a href="http://fastml.tau.ac.il/gallery/prob.marginal.N32_probability_scale.pdf" terget="_blank">Subtype C (N32)</a>. Interestingly, some sites were reconstructed with high confidence in subtype C and low confidence in subtype B, and vice versa. Among these sites is position 592 in the MSA, which corresponds to position 414 of gp120, a derived protein of Env. This position is involved in the binding of the co-receptor CCR5. FastML inferred that this site in the ancestral of subtype C was threonine with a high posterior probability (0.997) while the reconstruction of the ancestor of subtype B is arginine with a much lower posterior probability (0.628 only). The difference in the posterior probability between the ancestors of these two clades in this position may be explained by a previous analysis that suggested that the intensity of selection forces on this position is not constant among the various HIV-1 lineages [2]. Specifically, this position is highly conserved in subtype C but is variable in subtype B, which is directly reflected in the posterior probabilities.</p>
+<p align="justify">
+We further used FastML to provide the <a href="http://fastml.tau.ac.il/gallery/N32.100MostProbSeq.fasta" terget="_blank">100 most likely ancestral sequences of the ancestral of subtype C</a>. At the abovementioned site, threonine is always inferred, which is in agreement with its high posterior probability.  Notably, the difference in log-likelihood between the most likely ancestral sequence at this node and the 100th most likely sequence is only 0.141, indicating that both sequences are almost as likely to reflect the "true" ancestral sequence.
+
+<br><br>
+</ul>
+<p align="justify"><font face=Verdana size=4 color=#871F78><b>References</b></font><br>
+<ol>
+<li><a name="ref1">Rolland, M., Jensen, M.A., Nickle, D.C., Yan, J., Learn, G.H., Heath, L., Weiner, D. and Mullins, J.I. (2007) Reconstruction and function of ancestral center-of-tree human immunodeficiency virus type 1 proteins. J Virol, 81, 8507-8514.</p>
+<li><a name="ref2">Penn, O., Stern, A., Rubinstein, N.D., Dutheil, J., Bacharach, E., Galtier, N. and Pupko, T. (2008) Evolutionary modeling of rate shifts reveals specificity determinants in HIV-1 subtypes. PLoS Comput Biol, 4, e1000214.</p>
+<li><a name="ref3">Katoh, K., Kuma, K., Toh, H. and Miyata, T. (2005) MAFFT version 5: improvement in accuracy of multiple sequence alignment. Nucleic Acids Res, 33, 511-518.</p>
+
+</table>
+</body>
+
+</html>
+
+

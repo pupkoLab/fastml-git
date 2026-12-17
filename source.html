@@ -32,7 +32,8 @@
 	<a href="index.html">Home</a>
 	&nbsp;&nbsp;&nbsp;<a href="overview.html">Overview</a>
 	&nbsp;&nbsp;&nbsp;<a href="gallery.html">Gallery</a>
-	&nbsp;&nbsp;&nbsp;<a href="source.html">FastML program</a>
+    &nbsp;&nbsp;&nbsp;<a href="source.html">Source Code</a>
+	&nbsp;&nbsp;&nbsp;<a href="program.html">FastML program</a>
 	&nbsp;&nbsp;&nbsp;<a href="credits.html">Citing & Credits</a>
 	</span></td> 
 
@@ -45,55 +46,83 @@ ancestral sequence reconstruction - Source code</title>
 </head>
 
 
-<h1 align=center><font face="Comic Sans MS" size="6" COLOR="#003399">New FastML Program</font> <br>
+<h1 align=center><font face="Comic Sans MS" size="6" COLOR="#003399">FastML Source code</font> <br>
 
 <h3>Overview</h3>
-		The FastML server is a bioinformatics tool for the reconstruction of ancestral sequences based on the phylogenetic relations between homologous sequences. The server runs several algorithms that reconstruct the ancestral sequences with emphasis on an accurate reconstruction of both indels and characters (see <a href="http://fastml.tau.ac.il/overview.php">Overview</a>).  When citing the program, please use the same references as for the <a href="http://fastml.tau.ac.il/credits.php">FastML web-server</a>.
+		The FastML server is a bioinformatics tool for the reconstruction of ancestral sequences based on the phylogenetic relations between homologous sequences. The server runs several algorithms that reconstruct the ancestral sequences with emphasis on an accurate reconstruction of both indels and characters (see <a href="overview.html">Overview</a>).  When citing the program, please use the same references as for the <a href="credits.html">FastML web-server</a>.
 		<br><br> * Please note that dataset size is limited to <u>200</u> sequences.
 		<br><br>
-		1. Download the <a href="source/fastML.exe">FastML windows executable</a> or <a href="source/fastml">Linux executable</a>  <br>
+		1. <a href="#download">Downloading and compiling the program</a><br>
 		2. <a href="#run">Usage<br></a><br><br>
 		<br>
+		<a NAME=download><font face=Verdana size=4><b><u>Downloading and compiling the program:</u></b></font></a><br>
+		Current version is from January 2014.<br>
+		
+		Follow these steps to compile the program under unix system:<br>
+		<ul>
+		1. Download the <a href="source/FastML.v3.11.tgz">FastML code archive</a>. <br>
+		2. In order to unzip and untar the files, please type:<br>
+		<blockquote>
+		   tar -xzf FastML.v3.11.tgz
+		</blockquote>
+		This will create the directory FastML.v3.11</p>
+		3. Compile the package by typing:
+		<blockquote>
+		   cd FastML.v3.11<br>
+		   make
+		</blockquote>
+		(Running 'make' takes a while, warnnings issued can be ignored)</p>
+		4A. FastML uses Perl:
+		    Type "perl -v" and check that Perl is installed.<br>
+		    <ul>If it's not installed, download and install it from: <a href="http://www.perl.org/" target="_blank">http://www.perl.org/</a></ul></p>
+                   
+	        4B. To use RAxML algorithm to reconstruct the phylogentic tree during FastML run (optional), RAxML and BioPerl should be installed in your system.<br>
+	            <b>RAxML:</b> Type "which raxmlHPC" and check that the program is found<br>
+   	            <ul>If it's not installed, download and install RAxML from: <a href="http://sco.h-its.org/exelixis/web/software/raxml/index.html" target="_blank">http://sco.h-its.org/exelixis/web/software/raxml/index.html<a/></ul></p>
+	            <b>BioPerl:</b> Type "perl -e 'use Bio::SeqIO'" to check that BioPerl is installed.<br>
+		    <ul>If it's not installed, download and install it from: <a href="http://www.bioperl.org/">http://www.bioperl.org/</a></ul></p><br><br><br>
+</ul>
 
 <a NAME=run><font face=Verdana size=4><b><u>Usage</u></b></font></a><br>
+Run the Perl script: FastML.v3.11/www/fastml/FastML_Wrapper.pl<br>
+(Note that you cannot move this script from of its directory, because it uses relative paths to other files in other directories. Sorry)<br>
+FastML uses flags in the command line arguments: (for help, type: "perl  FastML.v3.11/www/fastml/FastML_Wrapper.pl")</p>
 <blockquote>
-<b>USAGE:</b> fastML.exe <b>parameterFile</b>
+<b>USAGE:</b> perl FastML.v3.11/www/fastml/FastML_Wrapper.pl <b>--MSA_File</b> MSA_File <b>--seqType</b> [AA|NUC|CODON] <b>--outDir</b> OUTDIR
 <blockquote>
 <b><font color="red">Required parameters:</b></font></p>
 <blockquote>
- <b>parameterFile</b>&nbsp;&nbsp;&nbsp;&nbsp;FastML parameter file</p>
+ <b>--MSA_File</b>&nbsp;&nbsp;&nbsp;&nbsp;Input multiple sequence alignment in FASTA format</p>
+ <b>--seqType</b>&nbsp;&nbsp;&nbsp;&nbsp;Sequence type may be either of: nuc (nucleotides), aa (amino acids), or codon (nucleotides that will be treated as whole codons)</p>
+ <b>--outDir</b>&nbsp;&nbsp;&nbsp;&nbsp;FULL PATH of the output directory where all output files will be created<br>
+     &nbsp;&nbsp;&nbsp;  &nbsp; &nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;(NOTE: EACH RUN must have its UNIQUE outDir. In case the outDir does not exists it will be created automatically)</p>
 </blockquote>
-<b><font color="red">About Parameter file:</b></font></p>
+<b><font color="red">Optional parameters:</b></font></p>
 <blockquote>
-Download <a href="source/paramFileExample.txt" download>Example parameter file</a>. <br><br>
-<b>The following are the parameters used by the parameter file:</b><br><br>
-<b>Obligatory:</b><br><br>
-<u>treefile</u> - Tree file address (newick format)<br><br>
-<u>seqfile</u> - Multiple sequence alignment file address (fasta format)<br><br>
-<b>Optional:</b><br><br>
-<u>Modelweightsfile</u> - Weight file to be used only with the MIX model (see example)<br><br>
-&nbsp;&nbsp;&nbsp;Download <a href="source/weight.txt" download>Example weight file</a>. <br><br>
-<u>outTreeFileNewick</u> - Output tree (Newick format)<br><br>
-<u>outTreeFileAncestor</u> - Ancestor file that names the internal nodes<br><br>
-<u>outFile_prob_joint</u> - Likelihood file for joint reconstruction<br><br>
-<u>outFile_prob_marginal</u> - Likelihood file for marginal reconstruction<br><br>
-<u>outFile_seq_joint</u> - joint reconstruction sequences<br><br>
-<u>outFile_seq_marginal</u> - Marginal reconstruction sequences<br><br>
-<u>reportFile - Run report</u> (contains error report if any occured)<br><br>
-<u>seqOutputFormat</u> - Sequence output format fasta/mase/clustal/molphy/phylip/nexus<br><br>
-<u>distributionName</u> - Rate variation distribution hom/gam (homogenic/gamma)<br><br>
-<u>boundMethod</u> - max/sum/both used for the joint reconstruction with gamma distribution<br><br> 
-(for more information regarding this parameter see:
-"A branch-and-bound algorithm for the inference of ancestral amino-acid sequences when the replacement rate varies among sites: application to the evolution of five gene families." Pupko T. et al)<br><br>
-<u>modelName</u> - model name DAY(Dayhoff)/LG/JTT/REV/CPREV/WAG/HKY/TAMURA92/NYCODON/NUCJC/AAJC/EMPIRICODON/MIX(new model, uses weight file)<br><br>
-<u>gammaCategies</u> - Number of district categories for the gamma distribution<br><br>
-<u>optimizeBrLenOnStartingTree</u> - 1/0 (yes/no) optimization of branch length of the tree<br><br>
-
+  <b>--Tree</b> &lt;phylogenetic tree&gt;</p>
+  <b>--TreeAlg</b> &lt;NJ | RAxML&gt; - How to reconstruct the tree when a tree is not provided by the user; default=NJ</p>
+  <b>--SubMatrix</b> &lt;JTT | LG | mtREV | cpREV | WAG | DAYHOFF &gt; amino acid options, the default is JTT.<br>
+   &nbsp; &nbsp; &nbsp; &nbsp;  &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;  &lt;JC_Nuc | T92 | HKY | GTR&gt; nucleotide options, the default is JC_Nuc.<br>
+   &nbsp; &nbsp; &nbsp; &nbsp;  &nbsp; &nbsp; &nbsp; &nbsp;&nbsp;&nbsp;  &lt;yang | empiriCodon&gt; codon options, the default is yang.</p>
+  <b>--OptimizeBL</b> &lt;yes | no&gt; default: yes</p>
+  <b>--UseGamma</b> &ltyes | no&gt; default: yes</p>
+  <b>--Alpha</b>     &lt;User provide alpha&gt;   (relevant only when UseGamma==yes)<br>
+    &nbsp; &nbsp; &nbsp; &nbsp;  &nbsp; &nbsp; &nbsp; user alpha parameter of the gamma distribution [if alpha is not given, alpha and branches will be evaluated from the data]</p>
+  <b>--jointReconstruction</b>  &lt;yes | no&gt; default: yes</p>
+  <b>--indelReconstruction</b>  &lt;PARSIMONY|ML|BOTH&gt; - which method is used for indel reconstruction</p>
+  <b>--indelCutOff</b>  &lt;Cutoff for indel vs char&gt; deafult = 0.5</p>
 </blockquote>
-<br><br><hr>
+</blockquote>
+<br><br><br>
+<font face=Verdana size=3 color='red'><U><B>EXAMPLE:</U></B></font><br>
+
+> perl FastML.v3.11/www/fastml/FastML_Wrapper.pl --MSA_File MSA.aln --outDir /home/MSA.FastML --seqType aa --Tree tree.newick</p>
+The program will compute ancestral reconstruction of the amino acid data in the <a href="seq.aln">MSA.aln</a> file according the tree file in <a href="tree.txt">tree.newick</a> based on the default parameters and output all results to the diretory "MSA.FastML" at the home directory
+</blockquote><br>
+<br><br><br><br><hr>
 <a NAME=license>
 <font color="red"><b><u>License:</b></u><br></font>
-Copyright (C) 2012 Tal Pupko  <a href="mailto:TalP@post.tau.ac.il">TalP@post.tau.ac.il</a>.
+Copyright (C) 2012 Tal Pupko  <a href="mailto:talp@tauex.tau.ac.il">TalP@post.tau.ac.il</a>.
 <br>
 <p>This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -108,19 +137,13 @@ GNU General Public License for more details.</p>
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html" target="license">https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html.</a>
 
-<!--
-<font face=Verdana size="4" color='red'><b><u>Copyrights:</u></b><br></font>
-<UL>
-<font face=Verdana size=2>
-<LI><b>To modify the code, or use parts of it for other purposes, permission is requested. Please contact <a href=mailto:talp@post.tau.ac.il>Tal Pupko</a></b>
--->
 <br></LI>
 </font></LI>
 </UL></FONT>
 <hr>
 <br><br>
 <center>
-<font face="Comic Sans MS" COLOR="#91219E"><b>For any problems or questions please contact us at <a href=mailto:bioSequence@tauex.tau.ac.il>
+<font face="Comic Sans MS" COLOR="#91219E"><b>For any problems or questions please contact us at <a href=mailto:evolseq@tauex.tau.ac.il>
 bioSequence@tauex.tau.ac.il.</a><b><br></font><br><br></center>
 </font>
 </table>
